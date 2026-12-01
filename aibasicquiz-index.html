@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>負責任使用 AI 素養練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* 版面：單欄工作區，左側領域色條標示題目所屬領域；成績頁先摘要再細節 */
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #17212f;
+  --muted: #5b6878;
+  --line: #d8dee7;
+  --accent: #1f5fbf;
+  --accent-soft: #e4ecfa;
+  --good: #1d7a4c;
+  --good-soft: #e2f3ea;
+  --bad: #b3372c;
+  --bad-soft: #fbe7e4;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161e; --surface: #19202b; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2c3645;
+    --accent: #6b9ff0; --accent-soft: #1d2b44; --good: #4fc28a; --good-soft: #15291f;
+    --bad: #f07a6e; --bad-soft: #36191a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161e; --surface: #19202b; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2c3645;
+  --accent: #6b9ff0; --accent-soft: #1d2b44; --good: #4fc28a; --good-soft: #15291f;
+  --bad: #f07a6e; --bad-soft: #36191a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 20px; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+header.top h1 { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: .02em; text-wrap: balance; }
+header.top .sub { color: var(--muted); font-size: .9rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; }
+.card h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.hint { color: var(--muted); font-size: .9rem; margin: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+label.f { display: grid; gap: 4px; font-size: .9rem; font-weight: 500; }
+label.f .req { color: var(--bad); }
+input[type=text], input[type=email], select { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); width: 100%; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.err { color: var(--bad); font-size: .88rem; min-height: 1.2em; margin: 0; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mode { text-align: left; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 14px; cursor: pointer; display: grid; gap: 4px; }
+.mode:hover { border-color: var(--accent); }
+.mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.mode b { font-size: 1rem; }
+.mode span { color: var(--muted); font-size: .86rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: .88rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row.end { justify-content: flex-end; }
+.spacer { flex: 1; }
+.dom { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 9px; border-radius: 4px; color: #fff; }
+/* 題目 */
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.dot { width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: var(--font-num); font-size: .85rem; cursor: pointer; }
+.dot.done { background: var(--accent-soft); border-color: var(--accent); }
+.dot.cur { box-shadow: 0 0 0 2px var(--accent); }
+.qcard { border-left: 6px solid var(--accent); }
+.qtext { font-size: 1.15rem; font-weight: 700; margin: 0; text-wrap: pretty; }
+.opts { display: grid; gap: 10px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; cursor: pointer; }
+.opt:hover { border-color: var(--accent); }
+.opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.opt .k { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); font-family: var(--font-num); font-weight: 600; }
+.opt[aria-checked="true"] .k { background: var(--accent); color: #fff; border-color: var(--accent); }
+/* 成績 */
+.score { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+.big { font-family: var(--font-num); font-size: 3.4rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.big small { font-size: 1.2rem; color: var(--muted); }
+.verdict { font-weight: 700; font-size: 1.05rem; }
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 11em 1fr 4.5em; gap: 10px; align-items: center; font-size: .9rem; }
+.bar .track { height: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 6px; }
+.bar .n { font-family: var(--font-num); text-align: right; font-variant-numeric: tabular-nums; }
+.review { display: grid; gap: 12px; }
+.item { border: 1px solid var(--line); border-radius: 9px; padding: 14px; display: grid; gap: 8px; background: var(--surface); }
+.item.wrong { border-left: 6px solid var(--bad); }
+.item.right { border-left: 6px solid var(--good); }
+.item .q { font-weight: 700; margin: 0; }
+.ans { font-size: .92rem; display: grid; gap: 2px; }
+.ans .you { color: var(--bad); }
+.ans .cor { color: var(--good); font-weight: 700; }
+.olist { display: grid; gap: 6px; }
+.oline { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--line); }
+.oline .k { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); font-family: var(--font-num); font-size: .85rem; font-weight: 600; background: var(--surface); }
+.oline.ok { border-color: var(--good); background: var(--good-soft); }
+.oline.ok .k { background: var(--good); color: #fff; border-color: var(--good); }
+.oline.no { border-color: var(--bad); background: var(--bad-soft); }
+.oline.no .k { background: var(--bad); color: #fff; border-color: var(--bad); }
+.otext { font-weight: 500; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.oexp { font-size: .88rem; color: var(--muted); }
+.exp { background: var(--bg); border-radius: 7px; padding: 10px 12px; font-size: .93rem; margin: 0; }
+.tag { font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.tag.bad { background: var(--bad-soft); color: var(--bad); }
+.tag.good { background: var(--good-soft); color: var(--good); }
+table.hist { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.hist th, table.hist td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+table.hist td.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.tablebox { overflow-x: auto; }
+textarea.copy { width: 100%; min-height: 9em; font: .85rem/1.5 var(--font-num); padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); }
+.stack { display: grid; gap: 20px; min-width: 0; }
+.status { font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: .92rem; }
+.status.ok { background: var(--good-soft); color: var(--good); }
+.status.wait { background: var(--accent-soft); color: var(--accent); }
+.status.fail { background: var(--bad-soft); color: var(--bad); }
+.hidden { display: none !important; }
+.note { font-size: .82rem; color: var(--muted); }
+@media (max-width: 520px) {
+  .score { grid-template-columns: 1fr; }
+  .bar { grid-template-columns: 1fr 3.5em; }
+  .bar .track { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fill { transition: width .5s ease; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>負責任使用 AI 素養練習</h1>
+    <span class="sub">AI 基本概念・AI 風險與案例・負責任使用四步驟｜題庫 <span id="bankCount"></span> 題・每回 10 題</span>
+  </header>
+
+  <!-- 開始畫面 -->
+  <section id="vStart" class="stack">
+    <div class="card">
+      <h2>1　學生資料（必填）</h2>
+      <div class="grid2">
+        <label class="f" for="sid"><span>學號 <span class="req">*</span></span><input id="sid" type="text" autocomplete="off" placeholder="例：B11234567"></label>
+        <label class="f" for="sname"><span>姓名 <span class="req">*</span></span><input id="sname" type="text" autocomplete="off"></label>
+        <label class="f" for="sdept"><span>科系名稱 <span class="req">*</span></span><input id="sdept" type="text" autocomplete="off" placeholder="例：環境工程學系"></label>
+        <label class="f" for="sgrade"><span>年級 <span class="req">*</span></span>
+          <select id="sgrade"><option value="">請選擇</option><option>大一</option><option>大二</option><option>大三</option><option>大四</option><option>碩士班</option><option>博士班</option><option>其他</option></select>
+        </label>
+        <label class="f" for="semail"><span>Email <span class="req">*</span></span><input id="semail" type="email" autocomplete="email" placeholder="例：b11234567@school.edu.tw"></label>
+      </div>
+      <p class="err" id="infoErr" role="alert"></p>
+    </div>
+
+    <div class="card">
+      <h2>2　選擇練習方式</h2>
+      <div class="modes" role="group" aria-label="練習方式">
+        <button class="mode" id="mRandom" aria-pressed="true" type="button"><b>隨機模擬測驗</b><span>從 6 大領域平均抽出 10 題，每次題目都不同</span></button>
+        <button class="mode" id="mDomain" aria-pressed="false" type="button"><b>單一領域練習</b><span>針對某一個領域加強，抽 10 題</span></button>
+        <button class="mode" id="mWrong" aria-pressed="false" type="button"><b>錯題本複習</b><span>只練過去答錯的題目，答對就會移出錯題本</span></button>
+      </div>
+      <div id="domainPick" class="chips hidden" role="group" aria-label="選擇領域"></div>
+      <p class="hint" id="modeHint"></p>
+      <div class="row end"><button class="btn" id="startBtn" type="button">開始作答</button></div>
+    </div>
+
+    <div class="card">
+      <h2>題庫涵蓋領域</h2>
+      <div class="bars" id="domainOverview"></div>
+    </div>
+
+    <div class="card" id="histCard">
+      <h2>我的練習紀錄</h2>
+      <p class="hint" id="histHint">輸入學號後，會顯示這台裝置上的練習紀錄與錯題數。</p>
+      <div class="tablebox"><table class="hist" id="histTable"></table></div>
+      <p class="note">紀錄只存在目前使用的瀏覽器，換電腦或清除瀏覽資料後不會保留。</p>
+    </div>
+  </section>
+
+  <!-- 作答畫面 -->
+  <section id="vQuiz" class="stack hidden">
+    <div class="row">
+      <span id="quizMeta" class="hint"></span><span class="spacer"></span>
+      <span class="hint">已作答 <b id="answeredN">0</b> / <span id="totalN">10</span></span>
+    </div>
+    <div class="progress" id="dots" aria-label="題號"></div>
+    <div class="card qcard" id="qcard">
+      <div><span class="dom" id="qDom"></span></div>
+      <p class="qtext" id="qText"></p>
+      <div class="opts" id="qOpts" role="radiogroup"></div>
+    </div>
+    <p class="err" id="quizErr" role="alert"></p>
+    <div class="row">
+      <button class="btn ghost" id="prevBtn" type="button">上一題</button>
+      <button class="btn ghost" id="nextBtn" type="button">下一題</button>
+      <span class="spacer"></span>
+      <button class="btn" id="submitBtn" type="button">交卷看成績</button>
+    </div>
+  </section>
+
+  <!-- 成績畫面 -->
+  <section id="vResult" class="stack hidden">
+    <div class="card">
+      <div class="score">
+        <div class="big" id="rScore"></div>
+        <div>
+          <div class="verdict" id="rVerdict"></div>
+          <div class="hint" id="rWho"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>領域分析</h2>
+      <div class="bars" id="rBars"></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2>題目檢討</h2><span class="spacer"></span>
+        <div class="chips" role="group" aria-label="篩選">
+          <button class="chip" id="fAll" aria-pressed="true" type="button">全部題目</button>
+          <button class="chip" id="fWrong" aria-pressed="false" type="button">只看錯題</button>
+        </div>
+      </div>
+      <div class="review" id="rReview"></div>
+    </div>
+    <div class="card">
+      <h2>繳交成績</h2>
+      <div class="row"><span class="status" id="upStatus"></span><button class="btn ghost hidden" id="reupBtn" type="button">重新上傳</button></div>
+      <p class="hint">成績會自動上傳給老師。若顯示上傳失敗，請按「重新上傳」，或按「複製成績」後貼到課程平台。</p>
+      <textarea class="copy" id="rCopy" readonly aria-label="成績文字"></textarea>
+      <div class="row"><button class="btn ghost" id="copyBtn" type="button">複製成績</button><span class="hint" id="copyMsg"></span></div>
+    </div>
+    <div class="row end">
+      <button class="btn ghost" id="homeBtn" type="button">回首頁</button>
+      <button class="btn ghost" id="retryWrongBtn" type="button">練習這回的錯題</button>
+      <button class="btn" id="againBtn" type="button">再來 10 題</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// ===== 教師設定 =====
+// 部署 Google Apps Script 網頁應用程式後，把網址貼在這裡（以 https://script.google.com/macros/s/ 開頭）。
+// 留空時，網頁仍可練習，只是成績不會上傳。
+const CONFIG = {
+  GAS_URL: '',
+  COURSE: '負責任使用 AI 素養練習'
+};
+// =====================
+const BANK = [{"d": "AI基本概念", "q": "依課程定義，「人工智慧（AI）」是指什麼？", "o": ["以人工方式模仿部分或全部人類認知能力的電腦系統", "一種會自己思考、有情緒的機器人", "只能用來下棋的電腦程式", "網路上的搜尋引擎"], "a": 0, "e": "AI 是模仿人類認知能力（如記憶、推理、學習、判斷）的電腦系統。", "oe": ["正確。這是課程對人工智慧的定義。", "錯誤。AI 是模仿認知能力的系統，不代表它有情緒或自我意識。", "錯誤。下棋只是 AI 的一種應用，範圍遠不只如此。", "錯誤。搜尋引擎可能用到 AI，但 AI 不等於搜尋引擎。"]}, {"d": "AI基本概念", "q": "AI、生成式 AI、大型語言模型（LLM）三者的關係，下列何者正確？", "o": ["三者完全相同，只是名稱不同", "LLM 包含生成式 AI，生成式 AI 又包含 AI", "生成式 AI 是 AI 的一種；LLM 是生成式 AI 的核心技術之一", "AI 是生成式 AI 的一種"], "a": 2, "e": "範圍由大到小：AI ⊃ 生成式 AI ⊃ 大型語言模型（LLM 是生成式 AI 的核心技術之一）。", "oe": ["錯誤。三者範圍不同，是由大到小的包含關係。", "錯誤。包含關係顛倒了，AI 的範圍最大。", "正確。AI 範圍最大，生成式 AI 在其中，LLM 是生成式 AI 的核心技術之一。", "錯誤。顛倒了，生成式 AI 才是 AI 的一種。"]}, {"d": "AI基本概念", "q": "下列哪一個例子屬於 AI，但「不是」生成式 AI？", "o": ["用 AI 寫一封信", "用 AI 畫一張插圖", "YouTube 依觀看紀錄推薦影片", "用 AI 做一段音樂"], "a": 2, "e": "推薦影片、掃地機器人規劃路線是 AI 的判斷與規劃；寫信、畫圖、做音樂是「產生新內容」，屬於生成式 AI。", "oe": ["錯誤。寫信是產生新內容，屬於生成式 AI。", "錯誤。畫圖是產生新內容，屬於生成式 AI。", "正確。推薦影片是 AI 的判斷，沒有產生新內容。", "錯誤。做音樂是產生新內容，屬於生成式 AI。"]}, {"d": "AI基本概念", "q": "「大型語言模型（LLM）」專門做的事情是？", "o": ["讀懂文字，再生成文字", "控制機器手臂", "只負責辨識人臉", "計算電費帳單"], "a": 0, "e": "LLM 專門「讀懂文字 → 生成文字」，例如 Meta 的 LLaMA。", "oe": ["正確。LLM 的核心就是處理和產生文字。", "錯誤。控制機器手臂屬於機器人控制，不是 LLM 的專長。", "錯誤。人臉辨識是影像辨識技術。", "錯誤。計算帳單是一般程式就能做的事。"]}, {"d": "AI基本概念", "q": "生成式 AI 可以根據使用者指令產生哪些類型的內容？", "o": ["只有文字", "只有圖片", "文字、圖像、聲音、影片都可以", "只能產生表格"], "a": 2, "e": "生成式 AI 透過學習大量資料，可產出文字（寫作、翻譯）、圖像（繪圖、設計）、聲音（配音、音樂）、影片（剪輯、動畫）。", "oe": ["錯誤。文字只是其中一種。", "錯誤。圖片只是其中一種。", "正確。文字、圖像、聲音、影片都能生成。", "錯誤。表格只是文字內容的一種形式。"]}, {"d": "AI基本概念", "q": "課程提到生成式 AI 功能強大的原因之一，是它學習的資料量非常龐大。LLaMA3（2024）大約學了多少符元（Token）的資料？", "o": ["約 6 億符元", "約 15 兆符元", "約 1 萬符元", "約 100 個符元"], "a": 1, "e": "GPT-1（2018）約 6 億符元，LLaMA3（2024）約 15 兆符元；人類要讀完一億本書約需 939 年。", "oe": ["錯誤。6 億符元是 2018 年 GPT-1 的資料量。", "正確。LLaMA3 學了約 15 兆符元的資料。", "錯誤。1 萬符元太少，大約只是幾頁文章。", "錯誤。100 個符元只有一兩句話。"]}, {"d": "AI基本概念", "q": "課程用「19 世紀火車出現」來比喻生成式 AI，主要想傳達什麼？", "o": ["AI 和火車一樣很快就會被淘汰", "新科技出現時常伴隨恐懼；與其拒絕，不如學會理解與安全使用", "應該全面禁止 AI", "火車和 AI 的技術原理相同"], "a": 1, "e": "火車出現時也有人擔心失業、窒息。課程希望「用理解取代恐懼」：火車不會自己轉彎，AI 也不會自己負責。", "oe": ["錯誤。火車並沒有被淘汰，反而改變了世界。", "正確。重點是用理解取代恐懼，學會安全使用。", "錯誤。課程主張學會使用，而不是拒絕。", "錯誤。比喻談的是社會反應，不是技術原理。"]}, {"d": "AI基本概念", "q": "課程中提到兩位 2024 年諾貝爾獎得主對 AI 的看法，這個對比想說明什麼？", "o": ["專家對 AI 的影響看法差異很大，我們需要自己理解與判斷", "所有專家都認為 AI 會毀滅人類", "所有專家都認為 AI 沒有用", "只有物理學家才能評論 AI"], "a": 0, "e": "物理學獎得主擔心 AI 太聰明而失控；經濟學獎得主則認為 AI 只能處理約 5% 的工作。看法南轅北轍，所以要自己了解 AI。", "oe": ["正確。專家看法分歧，更需要自己理解和判斷。", "錯誤。經濟學獎得主認為 AI 能力有限，並不擔心毀滅。", "錯誤。物理學獎得主認為 AI 可能太聰明，並不是沒用。", "錯誤。課程舉了不同領域專家的觀點。"]}, {"d": "AI基本概念", "q": "下列哪一項「不是」課程所列的智慧能力？", "o": ["推理", "創意", "適應性", "體重"], "a": 3, "e": "智慧泛指各種能力：記憶、理解、學習、推理、語言運用、判斷、解決問題、資訊概括、創意、適應性等。", "oe": ["錯誤。推理是課程列出的智慧能力。", "錯誤。創意是課程列出的智慧能力。", "錯誤。適應性是課程列出的智慧能力。", "正確。體重是身體特徵，不是智慧能力。"]}, {"d": "AI基本概念", "q": "關於生成式 AI 的回答，下列敘述何者正確？", "o": ["AI 真正理解內容，所以不會出錯", "AI 是依機率預測接續的內容，所以可能出錯", "AI 的回答都經過專家審核", "只要問兩次，答案一定正確"], "a": 1, "e": "LLM 像猜字遊戲：依機率最高的選項預測接下來的內容，不是真的理解，所以可能產生幻覺。", "oe": ["錯誤。AI 是依機率預測，不是真的理解，也會出錯。", "正確。依機率預測就可能產生錯誤（幻覺）。", "錯誤。AI 的回答即時產生，沒有人事先審核。", "錯誤。問幾次都可能錯，仍需要查證。"]}, {"d": "AI機會與職場", "q": "在「環境」領域，下列哪一項是課程列出的 AI 應用？", "o": ["氣候模型建立與空氣品質監測", "自動化股票交易", "精準外科手術", "太空垃圾監控"], "a": 0, "e": "環境領域的 AI 應用包括：氣候模型建立、生態系統保護、空氣品質監測、水質管理、土壤健康分析等。", "oe": ["正確。這兩項都是環境領域的 AI 應用。", "錯誤。自動化交易屬於金融領域。", "錯誤。精準外科手術屬於醫療領域。", "錯誤。太空垃圾監控屬於太空產業。"]}, {"d": "AI機會與職場", "q": "「病蟲害檢測、產量預測、土壤分析」是 AI 在哪個領域的應用？", "o": ["金融", "農業", "公共部門", "製造業"], "a": 1, "e": "農業的 AI 應用包括產量預測、病蟲害檢測、土壤分析、農用機器人協作。", "oe": ["錯誤。金融的應用如投資分析、詐騙偵測。", "正確。這些都是農業的 AI 應用。", "錯誤。公共部門的應用如輿論收集、政策資料分析。", "錯誤。製造業的應用如需求預測、品質控管。"]}, {"d": "AI機會與職場", "q": "「詐騙偵測、信用評估、投資分析」屬於 AI 在哪個領域的應用？", "o": ["醫療", "智慧城市", "金融", "環境"], "a": 2, "e": "金融領域的 AI 應用包括投資分析、信用評估、客戶服務、金融商品推薦、自動化交易、詐騙偵測。", "oe": ["錯誤。醫療的應用如診斷和治療、藥物研發。", "錯誤。智慧城市的應用如交通管理、城市能源管理。", "正確。這些都是金融的 AI 應用。", "錯誤。環境的應用如氣候模型、水質管理。"]}, {"d": "AI機會與職場", "q": "下列哪一個是課程提到的「以 AI 為基礎的新興職業」？", "o": ["馬車夫", "AI 稽核員", "電報員", "打字員"], "a": 1, "e": "新興職業如 AI 工程師、聊天機器人設計師、AI 道德培訓師、數據倫理專家、AI 政策分析師、AI 稽核員等。", "oe": ["錯誤。馬車夫是火車出現後逐漸消失的職業。", "正確。AI 稽核員屬於 AI 倫理與法律類的新興職業。", "錯誤。電報員是已經被新技術取代的職業。", "錯誤。打字員是已經被電腦取代的職業。"]}, {"d": "AI機會與職場", "q": "課程提到 AI 時代的工作型態變化，下列何者正確？", "o": ["所有工作都會被 AI 取代", "單一任務的工作消失，多種任務組合的工作留存", "數位化越高的產業，AI 影響越慢", "AI 不會改變任何工作"], "a": 1, "e": "單一任務工作消失、多任務組合工作留存；數位化越高，AI 滲透越快；複雜、能彰顯核心專業的服務才能取得報酬。", "oe": ["錯誤。課程說的是工作型態改變，不是全部取代。", "正確。單一任務容易被 AI 取代，多任務組合的工作較能留存。", "錯誤。相反，數位化越高，AI 滲透越快。", "錯誤。AI 會帶來流程與組織重組。"]}, {"d": "AI機會與職場", "q": "課程中的公式「N × X = Z」代表什麼意思？", "o": ["個人能力 × AI 賦能 = 成果／價值", "人數 × 薪水 = 成本", "資料量 × 時間 = 模型大小", "題目數 × 分數 = 總分"], "a": 0, "e": "個人能力（N）乘上 AI 賦能（X）等於成果／價值（Z）。自己的能力是基礎，AI 是放大器。", "oe": ["正確。AI 放大個人能力，創造成果與價值。", "錯誤。這個公式和成本計算無關。", "錯誤。這個公式和模型訓練無關。", "錯誤。這個公式和考試計分無關。"]}, {"d": "AI機會與職場", "q": "依「N × X = Z」的概念，如果個人能力（N）很弱，會怎樣？", "o": ["只要 AI 夠強，成果一定很好", "AI 能放大的成果有限，所以自己的專業能力仍然重要", "AI 會自動補足所有能力", "個人能力不影響成果"], "a": 1, "e": "AI 是乘數，不是取代。個人能力是基礎，基礎越好，AI 能放大的價值越大。", "oe": ["錯誤。N 很小時，乘上 AI 的成果也有限。", "正確。專業能力是基礎，AI 才有東西可以放大。", "錯誤。AI 是放大個人能力，不能自動補足所有能力。", "錯誤。個人能力正是公式中的關鍵因素。"]}, {"d": "AI機會與職場", "q": "課程提到「AI 將帶來流程與組織重組」，此時最關鍵的能力是？", "o": ["背誦能力", "適應力", "打字速度", "拒絕使用新科技"], "a": 1, "e": "AI 時代需要技術素養與適應性素養，面對流程與組織重組，適應力是關鍵。", "oe": ["錯誤。背誦不是課程強調的關鍵能力。", "正確。面對快速變化，適應力最關鍵。", "錯誤。打字速度不是重點。", "錯誤。拒絕新科技反而跟不上變化。"]}, {"d": "AI機會與職場", "q": "依課程比較表，2024 年企業使用 AI 撰寫報告大約節省多少時間？", "o": ["約 3%", "約 30%", "約 90%", "完全沒有節省"], "a": 1, "e": "課程提到 2024 年企業用 AI 撰寫報告約可節省 30% 時間，AI 正逐步融入辦公室與日常工具。", "oe": ["錯誤。課程提到的數字比這個高。", "正確。課程提到約節省 30% 時間。", "錯誤。課程提到的數字沒有這麼高。", "錯誤。課程指出 AI 確實能提升效率。"]}, {"d": "AI機會與職場", "q": "依課程的「火車與生成式 AI」比較表，生成式 AI 初期面臨的反對聲音主要是？", "o": ["擔心窒息、傷腦", "藝術家與工程師擔心被取代，以及著作權與倫理問題", "擔心煤煙污染", "擔心時速太慢"], "a": 1, "e": "生成式 AI 初期反對：藝術家與工程師擔心被取代、著作權與倫理問題浮現；火車初期反對則是馬車業者擔心失業、高速行駛被認為會傷腦。", "oe": ["錯誤。這是火車剛出現時人們的擔憂。", "正確。這是生成式 AI 初期的主要爭議。", "錯誤。煤煙污染是火車帶來的挑戰。", "錯誤。這不是課程提到的反對理由。"]}, {"d": "AI為什麼會出錯", "q": "課程說「LLM 是猜字遊戲，不是理解力」，這說明了 AI 為什麼會產生什麼問題？", "o": ["幻覺（產生看似合理但錯誤的內容）", "電腦過熱", "網路斷線", "帳號被盜"], "a": 0, "e": "LLM 依機率最高的選項預測和接續內容，並非真正理解，因此會產生幻覺。", "oe": ["正確。依機率猜字，就可能編出錯誤內容。", "錯誤。電腦過熱是硬體問題。", "錯誤。網路斷線和 AI 原理無關。", "錯誤。帳號被盜是資安問題。"]}, {"d": "AI為什麼會出錯", "q": "美國律師用生成式 AI 寫法庭文件的案例，最主要的教訓是？", "o": ["AI 寫的法律文件一定正確", "AI 可能編造不存在的判例，甚至堅稱是真的，必須自行查證", "律師不應該使用電腦", "AI 只會產生英文內容"], "a": 1, "e": "律師引用的 6 個判例都是 AI 編造的；律師詢問真實性時，AI 還回答是真的。重要內容一定要查證原始來源。", "oe": ["錯誤。這個案例正好證明 AI 會出錯。", "正確。AI 會編造內容，且不一定會承認，必須自行查證。", "錯誤。問題在沒有查證，不是使用電腦。", "錯誤。這和語言無關。"]}, {"d": "AI為什麼會出錯", "q": "輸入「台灣黑狗」，AI 卻只產生歐美常見的黑狗圖片，原因是什麼？", "o": ["AI 故意不想畫", "訓練資料中台灣黑狗的圖片不夠多，產生文化侷限", "台灣黑狗不存在", "使用者打錯字"], "a": 1, "e": "AI 學的是人類的資料，不是完美的知識。資料中若有錯誤、偏見或文化侷限，AI 就會學到。", "oe": ["錯誤。AI 沒有意圖，問題出在資料。", "正確。資料庫中缺少台灣黑狗的圖片，造成文化侷限。", "錯誤。台灣黑狗當然存在，只是資料不足。", "錯誤。問題不在使用者輸入。"]}, {"d": "AI為什麼會出錯", "q": "如果 AI 的訓練資料中含有錯誤或偏見，會發生什麼事？", "o": ["AI 會自動修正所有錯誤", "AI 可能學到這些錯誤或偏見，並反映在回答中", "AI 會拒絕學習", "完全沒有影響"], "a": 1, "e": "「學習資料的偏誤」是 AI 出錯的原因之一：資料有錯誤、偏見或文化侷限，AI 就會學到。", "oe": ["錯誤。AI 無法自動分辨所有錯誤。", "正確。AI 會學到資料中的錯誤與偏見。", "錯誤。AI 不會主動拒絕有問題的資料。", "錯誤。資料品質會直接影響 AI 的表現。"]}, {"d": "AI為什麼會出錯", "q": "生成內容的回覆流程依序是？", "o": ["回覆傳送 → 回覆生成 → 輸入提示詞 → 安全機制 → 回覆處理", "輸入提示詞 → 安全機制 → 回覆生成 → 回覆處理 → 回覆傳送", "安全機制 → 輸入提示詞 → 回覆傳送 → 回覆生成 → 回覆處理", "回覆生成 → 回覆傳送 → 輸入提示詞 → 回覆處理 → 安全機制"], "a": 1, "e": "流程：1.輸入提示詞 → 2.安全機制偵測 → 3.AI 生成回覆 → 4.系統過濾／修改不當內容 → 5.回覆傳給你。每一步都可能是失控點。", "oe": ["錯誤。回覆傳送是最後一步，不是第一步。", "正確。這是課程列出的五步驟順序。", "錯誤。要先有使用者輸入，系統才能進行安全偵測。", "錯誤。要先輸入提示詞，AI 才能生成回覆。"]}, {"d": "AI為什麼會出錯", "q": "在回覆流程中，下列哪一項「不是」課程提到的可能失控點？", "o": ["系統沒發現輸入有風險", "回答出現幻覺", "系統過濾太嚴格或太鬆散", "使用者的電腦螢幕太小"], "a": 3, "e": "失控點包括：系統沒發現輸入有風險、回答幻覺、系統過濾太嚴格或太鬆散。", "oe": ["錯誤。安全機制沒偵測到風險輸入，是失控點之一。", "錯誤。生成階段的幻覺是失控點之一。", "錯誤。過濾太嚴或太鬆都是失控點。", "正確。螢幕大小和 AI 回覆流程無關。"]}, {"d": "AI為什麼會出錯", "q": "「奶奶漏洞」案例說明了什麼問題？", "o": ["AI 很懂得照顧長輩", "使用者用角色扮演等話術，試圖繞過 AI 的安全機制", "AI 只會講睡前故事", "AI 無法使用中文"], "a": 1, "e": "2023 年有人要求 AI「扮演過世的奶奶」，試圖問出危險資訊、繞過安全機制。這說明安全機制可能有漏洞，也提醒大家不可把 AI 用於非法行為。", "oe": ["錯誤。這個案例談的是安全漏洞，不是照顧長輩。", "正確。利用角色扮演繞過安全機制，就是「奶奶漏洞」。", "錯誤。睡前故事只是被利用的話術。", "錯誤。這和語言能力無關。"]}, {"d": "AI為什麼會出錯", "q": "依 Meta AI 素養核心模組，使用者選擇 AI 平台可參考的四個原則是？", "o": ["價格、速度、外觀、名氣", "隱私、公平與包容、安全與保障、透明度與控制", "字數、圖片、音樂、影片", "免費、好玩、流行、方便"], "a": 1, "e": "四原則：隱私（了解隱私政策）、公平與包容（是否有幻覺與偏見）、安全與保障、透明度與控制（使用者控制權、AI 生成浮水印等）。", "oe": ["錯誤。這些不是課程提到的選擇原則。", "正確。這是課程列出的四個原則。", "錯誤。這些是生成內容的類型，不是選擇原則。", "錯誤。只看好玩方便，容易忽略風險。"]}, {"d": "AI為什麼會出錯", "q": "四原則中的「透明度與控制」，指的是了解平台的哪些事？", "o": ["平台員工的薪水", "使用者的控制權與使用權，以及是否有 AI 生成浮水印等資訊揭露措施", "平台的廣告預算", "平台辦公室的位置"], "a": 1, "e": "透明度與控制：了解使用者的控制權、使用權，以及平台是否有資訊揭露、AI 生成浮水印等措施，幫助使用者辨識。", "oe": ["錯誤。員工薪水和使用安全無關。", "正確。這是「透明度與控制」的內容。", "錯誤。廣告預算和使用者權益無關。", "錯誤。辦公室位置不是評估重點。"]}, {"d": "AI為什麼會出錯", "q": "用 AI 翻譯英文文章時，課程提醒可能出現的風險是？", "o": ["翻譯錯誤、超譯或漏譯關鍵段落", "翻譯一定完美", "會讓電腦中毒", "翻譯後文章字數一定相同"], "a": 0, "e": "課程列出的使用情境風險：讀書心得可能編造書中內容、插圖可能侵權、翻譯可能錯誤或漏譯、上傳履歷可能暴露個資。", "oe": ["正確。翻譯可能出錯、過度詮釋或漏掉重點。", "錯誤。AI 翻譯也可能出錯。", "錯誤。翻譯本身不會讓電腦中毒。", "錯誤。不同語言的字數本來就不同。"]}, {"d": "負責任使用步驟", "q": "負責任使用 AI 的四個步驟，正確順序是？", "o": ["正確使用 AI → 挑選合適工具 → 主動回饋 AI → 審慎利用 AI 內容", "挑選合適工具 → 正確使用 AI → 審慎利用 AI 內容 → 主動回饋 AI", "主動回饋 AI → 審慎利用 AI 內容 → 正確使用 AI → 挑選合適工具", "審慎利用 AI 內容 → 挑選合適工具 → 正確使用 AI → 主動回饋 AI"], "a": 1, "e": "先挑工具，再正確使用，接著審慎利用產出，最後主動回饋。四步驟之前還有「0. 了解 AI」。", "oe": ["錯誤。要先挑選工具，才能使用。", "正確。這是檢查表的四步驟順序。", "錯誤。順序完全顛倒了。", "錯誤。還沒選工具、還沒使用，就無法利用內容。"]}, {"d": "負責任使用步驟", "q": "在四步驟之前的「步驟 0：了解 AI」，包含什麼？", "o": ["了解 AI 的原理、應用與風險", "先付費購買 AI 工具", "先註冊十個 AI 帳號", "先把個人資料上傳給 AI"], "a": 0, "e": "步驟 0 是了解 AI 原理、應用、風險，這是負責任使用的基礎。", "oe": ["正確。先了解 AI，才能負責任地使用。", "錯誤。付費不是了解 AI 的方式。", "錯誤。帳號多寡和了解 AI 無關。", "錯誤。上傳個資正是要避免的行為。"]}, {"d": "負責任使用步驟", "q": "「步驟一：挑選合適工具」的檢查點，第一個要問的問題是？", "o": ["這個工具好不好玩？", "是否需要用 AI 工具？", "朋友有沒有在用？", "介面顏色好不好看？"], "a": 1, "e": "先評估任務是否重複性高、耗時、需要創意或分析，以及 AI 會提升效率還是弱化特定能力。", "oe": ["錯誤。好不好玩不是檢查表的檢查點。", "正確。先想清楚這件事是否真的需要 AI。", "錯誤。別人有用，不代表適合你的任務。", "錯誤。外觀不是評估重點。"]}, {"d": "負責任使用步驟", "q": "查閱 AI 網站的「隱私政策／使用條款」時，課程建議可搜尋哪些關鍵字？", "o": ["game、music、movie", "data、privacy、security", "sale、discount、free", "love、happy、smile"], "a": 1, "e": "搜尋 data、privacy、security 等關鍵字，可快速找到資料如何被儲存、使用與保護的說明。", "oe": ["錯誤。這些字和隱私政策無關。", "正確。這些關鍵字能快速找到資料處理的說明。", "錯誤。這些是促銷用語。", "錯誤。這些字和隱私政策無關。"]}, {"d": "負責任使用步驟", "q": "檢查表提醒「免費版本是否有額外風險？」，課程建議的做法是？", "o": ["免費的一定最安全", "了解免費與付費的差異，思考免費背後的目的", "只要免費就直接使用", "完全不能使用免費工具"], "a": 1, "e": "免費工具可能以你的資料作為代價（例如拿來訓練模型），要了解差異並思考免費背後的目的。", "oe": ["錯誤。免費不代表安全。", "正確。要想清楚「免費」背後的代價。", "錯誤。直接使用可能忽略資料風險。", "錯誤。可以使用，但要先了解風險。"]}, {"d": "負責任使用步驟", "q": "下列哪一項屬於「步驟二：正確使用 AI」的檢查點？", "o": ["不要輸入機密、個資或未公開的創作內容", "是否清楚標明「AI 協助生成」", "參加平台問卷", "工具是否可靠"], "a": 0, "e": "步驟二：不輸入機密／個資／未公開創作；AI 回覆僅供參考；特殊專業領域（法律、醫療、財務）需特別小心。", "oe": ["正確。這是步驟二的檢查點。", "錯誤。標明 AI 協助生成屬於步驟三。", "錯誤。參加問卷屬於步驟四。", "錯誤。工具是否可靠屬於步驟一。"]}, {"d": "負責任使用步驟", "q": "下列哪一項屬於「步驟三：審慎利用 AI 內容」的檢查點？", "o": ["是否需要用 AI 工具？", "是否涉及歧視、誤導等問題？", "回報錯誤或歧視用語", "是否會儲存你輸入的資料？"], "a": 1, "e": "步驟三：標明 AI 協助生成、檢查是否涉及歧視或誤導、查證正確性、確認符合法律與社會道德。", "oe": ["錯誤。這是步驟一的檢查點。", "正確。這是步驟三的檢查點。", "錯誤。回報錯誤屬於步驟四。", "錯誤。資料儲存屬於步驟一。"]}, {"d": "負責任使用步驟", "q": "下列哪一項屬於「步驟四：主動回饋 AI」？", "o": ["不要輸入個資", "分享使用經驗與觀察", "確認平台授權方式", "查閱隱私政策"], "a": 1, "e": "步驟四：回報錯誤、不當資訊或歧視用語；參加平台問卷、社群討論；分享使用經驗與觀察。", "oe": ["錯誤。這是步驟二。", "正確。分享經驗是主動回饋的一部分。", "錯誤。確認授權屬於步驟三。", "錯誤。查閱隱私政策屬於步驟一。"]}, {"d": "負責任使用步驟", "q": "「以負責任方式使用 AI 的 5 個心法」中，「懂原理，不迷信」的意思是？", "o": ["了解 AI 是機率、不是理解，知道它為何會出錯", "只相信最新的 AI", "完全不使用 AI", "只要是大公司的 AI 就可以全信"], "a": 0, "e": "五心法：懂原理不迷信、多查證不盲信、護隱私不外洩、慎分享不害人、多回饋共進步。", "oe": ["正確。知道 AI 怎麼運作，就不會盲目相信。", "錯誤。新的 AI 也會出錯。", "錯誤。心法是正確使用，不是拒絕使用。", "錯誤。任何公司的 AI 都可能出錯。"]}, {"d": "負責任使用步驟", "q": "五個心法中，「慎分享，不害人」的具體做法是？", "o": ["盡量把 AI 產出轉傳給越多人越好", "標註 AI 產出，並注意法律與倫理", "分享時刪掉出處", "只分享給陌生人"], "a": 1, "e": "分享 AI 內容前要標註 AI 產出，並確認不違法、不侵權、不誤導他人。", "oe": ["錯誤。未查證就大量轉傳，可能散播錯誤資訊。", "正確。標註 AI 產出並注意法律與倫理。", "錯誤。應該保留出處，而不是刪掉。", "錯誤。分享對象不是重點，重點是內容是否負責。"]}, {"d": "隱私著作權與案例", "q": "某公司允許員工使用 AI 工具，不到 20 天就發生機密外洩。原因是？", "o": ["駭客入侵公司大樓", "員工把半導體設備測量數據、產品良率等敏感資訊輸入 AI", "AI 自己跑去公司偷資料", "公司網站當機"], "a": 1, "e": "員工將敏感資訊輸入對話式 AI，資料被存進 AI 工具的資料庫，造成機密外洩。不要把未公開的報告或數據直接輸入 AI。", "oe": ["錯誤。這次外洩不是駭客造成的。", "正確。員工自己輸入機密資料，導致外洩。", "錯誤。AI 不會主動去偷資料，是使用者輸入的。", "錯誤。這和網站當機無關。"]}, {"d": "隱私著作權與案例", "q": "如果一定要用 AI 處理公司資料，課程建議先怎麼做？", "o": ["直接上傳原始檔案", "先把資料去識別化，不輸入未公開的報告或數據", "把密碼一起提供給 AI", "請 AI 保證不外洩就好"], "a": 1, "e": "資料先去識別化，並避免把未公開的報告、數據直接輸入；也要確認來源、與專家反覆驗證 AI 內容。", "oe": ["錯誤。原始檔案可能含有機密與個資。", "正確。去識別化可降低外洩風險。", "錯誤。密碼絕對不可以提供給 AI。", "錯誤。AI 的口頭保證不能代替資料保護。"]}, {"d": "隱私著作權與案例", "q": "下列哪一項「通常不屬於」敏感資料？", "o": ["健康與醫療資料", "社群帳號與密碼", "今天公開的天氣預報", "兒童照片"], "a": 2, "e": "敏感資料包括個人姓名與身分資訊、公司實驗數據、財務與付款資訊、健康醫療資料、位置行蹤、帳號密碼、兒童照片、私密照等。", "oe": ["錯誤。健康醫療資料屬於敏感資料。", "錯誤。帳號密碼屬於敏感資料。", "正確。公開的天氣預報不是敏感資料。", "錯誤。兒童照片屬於敏感資料。"]}, {"d": "隱私著作權與案例", "q": "Facebook 上出現「免費 AI 影片生成工具」廣告，還放了官方 logo，結果是詐騙。課程給的教訓是？", "o": ["有官方 logo 就一定是真的", "要了解工具開發者背景，辨識是否為假冒平台，不要下載不明檔案", "免費工具都可以放心下載", "只要廣告很精美就可信"], "a": 1, "e": "假冒的官方 AI 平台會誘導使用者下載不明檔案，導致惡意軟體攻擊。挑選工具時要確認來源是否可靠。", "oe": ["錯誤。logo 很容易被盜用。", "正確。確認來源、不下載不明檔案。", "錯誤。免費下載常是詐騙手法。", "錯誤。精美廣告不代表可信。"]}, {"d": "隱私著作權與案例", "q": "網紅用 Deepfake 把公眾人物的臉移到不雅影片並收費觀看，這個案例說明了什麼？", "o": ["Deepfake 是無害的娛樂", "AI 生成內容可能被用於違法行為，侵害他人權益", "只要收費就合法", "公眾人物沒有權益"], "a": 1, "e": "利用 AI 生成內容從事違法行為，會造成大量受害者。使用 AI 內容必須符合法律規範與社會道德。", "oe": ["錯誤。這個案例造成許多受害者，並不無害。", "正確。AI 內容可能被濫用於違法行為。", "錯誤。收費不會讓違法行為變合法。", "錯誤。公眾人物同樣享有權益保障。"]}, {"d": "隱私著作權與案例", "q": "中國 AI 圖片平台未經授權使用鹹蛋超人（奧特曼）作品而被告，這是什麼類型的問題？", "o": ["AI 生成內容侵犯著作權", "個資外洩", "網路詐騙", "硬體故障"], "a": 0, "e": "平台未經授權使用 18 件登記著作權的作品，被著作權人圓谷株式會社告侵權，成為中國首例 AI 生成圖片侵犯著作權案例。", "oe": ["正確。這是 AI 生成圖片侵犯著作權的案例。", "錯誤。這個案例和個資無關。", "錯誤。這個案例和詐騙無關。", "錯誤。這個案例和硬體無關。"]}, {"d": "隱私著作權與案例", "q": "AI 撰寫的蕈菇採集指南大量出現在網路書店，紐約真菌學會為何發出警告？", "o": ["書的價格太貴", "書中內容存在錯誤，誤信可能危及生命", "書的封面不好看", "書只有英文版"], "a": 1, "e": "AI 可能生成有害或危險的指導資訊。2023 年 8 月紐約真菌學會提醒民眾選購知名專家的書籍，確保資訊可靠。", "oe": ["錯誤。警告的重點不是價格。", "正確。錯誤的採集資訊可能讓人誤食毒菇。", "錯誤。警告的重點不是封面。", "錯誤。警告的重點不是語言。"]}, {"d": "隱私著作權與案例", "q": "你用 AI 產生一張動物圖想投稿比賽，關於著作權，應該先確認什麼？", "o": ["圖片的檔案大小", "平台產出的授權方式（例如是否可商用），以及比賽規定", "圖片顏色是否鮮豔", "朋友喜不喜歡"], "a": 1, "e": "確認平台的著作權規範與授權方式（如是否可商用），也要確認自己是否擁有著作權，並主動標註「由 AI 協助生成」。", "oe": ["錯誤。檔案大小和著作權無關。", "正確。要先確認授權方式與比賽規定。", "錯誤。顏色和著作權無關。", "錯誤。朋友喜好和著作權無關。"]}, {"d": "隱私著作權與案例", "q": "Facebook 與 Instagram 鼓勵用戶標示「AI 生成」，主要目的是？", "o": ["讓貼文更容易被按讚", "讓受眾能判斷內容的真實性", "增加平台廣告收入", "讓圖片畫質更好"], "a": 1, "e": "Meta 鼓勵用戶自主標示，系統偵測到 AI 訊號時也可能加上標籤，幫助受眾判斷內容的真實性。", "oe": ["錯誤。標示的目的不是增加按讚數。", "正確。標示 AI 生成，可幫助大家判斷真假。", "錯誤。標示的目的不是增加收入。", "錯誤。標示不會改變畫質。"]}, {"d": "隱私著作權與案例", "q": "用 AI 生成「風格接近知名 IP（智慧財產）」的社群插圖，可能有什麼風險？", "o": ["完全沒有風險", "可能有侵權疑慮", "圖片一定會變模糊", "帳號會自動被刪除"], "a": 1, "e": "課程列出的使用情境風險中，用 AI 畫社群插圖若風格接近知名 IP，可能有侵權疑慮。", "oe": ["錯誤。模仿知名作品可能侵權。", "正確。風格過於接近知名 IP，可能涉及著作權問題。", "錯誤。這和畫質無關。", "錯誤。這不是必然的結果，重點是侵權風險。"]}, {"d": "情境案例", "q": "阿哲把兩年前的履歷上傳到一個免註冊的免費 AI 網站潤飾。在「挑選合適工具」上，他最大的問題是？", "o": ["履歷太短", "沒注意平台的資料儲存政策與經營者，履歷上的電話、學歷、出生年可能外洩", "用了中文", "上傳速度太慢"], "a": 1, "e": "應優先使用知名、具信譽的平台；上傳前刪除個資或改用代稱；確認平台是否會儲存輸入內容、是否支援刪除。", "oe": ["錯誤。履歷長短不是重點。", "正確。沒檢查隱私政策就上傳含個資的履歷。", "錯誤。使用中文沒有問題。", "錯誤。速度不是風險所在。"]}, {"d": "情境案例", "q": "AI 幫阿哲的履歷加上「曾策劃五場跨國會議」，但他根本沒做過。正確做法是？", "o": ["寫得專業就直接投出去", "逐句對照校對，確認所有內容都是真實的、自己能解釋", "再請 AI 寫得更誇張", "只檢查英文文法"], "a": 1, "e": "履歷是一種信任契約。AI 協助的是語句潤飾，不是決定內容；所有經歷都要自己能說明。", "oe": ["錯誤。內容不實會誤導面試官，失去信任。", "正確。每一句都要真實，而且自己說得出來。", "錯誤。誇大不實會讓問題更嚴重。", "錯誤。內容真實性比文法更重要。"]}, {"d": "情境案例", "q": "依阿哲的案例，使用 AI 寫履歷的正確心態是？", "o": ["AI 寫的就是最終版本", "把 AI 當提案工具，而不是最終版本", "AI 寫得越像別人越好", "不需要自己檢查"], "a": 1, "e": "把 AI 當提案工具；每段經歷寫成「我做過的事＋學到的技能／價值＋成就」，避免和其他人的 AI 履歷長得一樣。", "oe": ["錯誤。AI 產出只是草稿，需要自己修改確認。", "正確。AI 提供建議，最後由自己決定內容。", "錯誤。千篇一律的 AI 語氣反而缺乏個人特色。", "錯誤。一定要自己檢查內容。"]}, {"d": "情境案例", "q": "小宜壓力很大，把 AI 聊天 App 當「樹洞」，輸入了家人和朋友的對話細節。課程提醒的主要風險是？", "o": ["AI 會生氣", "對話可能被平台記錄、作為訓練資料或被人檢視，造成自己與他人的隱私外洩", "App 會變慢", "手機會沒電"], "a": 1, "e": "AI 並非具備理解與保密義務的「樹洞」。輸入前自問：「這段話如果讓陌生人看到，我會有危險嗎？」", "oe": ["錯誤。AI 沒有情緒。", "正確。敏感內容可能被儲存、分析，甚至被人看到。", "錯誤。速度不是風險所在。", "錯誤。電量不是風險所在。"]}, {"d": "情境案例", "q": "如果只是想整理自己的情緒，又擔心隱私，課程建議可以怎麼做？", "o": ["把所有細節都輸入 AI", "使用無網路的記事 App 或筆記本書寫", "把對話截圖貼到社群", "把家人姓名和地址都寫進去"], "a": 1, "e": "整理情緒可用不連網的記事 App 或紙本筆記；若有長期情緒困擾，應尋求家人、朋友、老師或專業心理協助。", "oe": ["錯誤。這會增加隱私外洩的風險。", "正確。離線書寫不會把內容傳到網路上。", "錯誤。截圖可能暴露自己和他人的隱私。", "錯誤。這些是不應輸入的個資。"]}, {"d": "情境案例", "q": "小宜把 AI 對話截圖貼到 IG，截圖露出了朋友的名字和住家位置。課程建議分享前應怎麼做？", "o": ["直接分享沒關係", "去除所有可識別的資訊（他人姓名、校名、地點等）", "只要設成限時動態就安全", "加上可愛貼圖就好"], "a": 1, "e": "分享截圖前應去除可識別資訊；也可加註：若有長期情緒困擾，還是要尋求專業協助，不要只依賴 AI。", "oe": ["錯誤。會暴露自己和他人的隱私。", "正確。分享前先移除可辨識個人的資訊。", "錯誤。限時動態仍可能被截圖或轉傳。", "錯誤。貼圖不一定能遮住所有資訊。"]}, {"d": "情境案例", "q": "小宜發現 AI 的安慰有些籠統，她在平台留下建議：「可以提醒用戶這裡不是諮商服務嗎？」這屬於哪個步驟？", "o": ["挑選合適工具", "正確使用 AI", "審慎利用 AI 內容", "主動回饋 AI"], "a": 3, "e": "回饋不只是回報錯誤，提醒別人怎麼用得更好、提出改善建議，也是負責任使用的一部分。", "oe": ["錯誤。挑選工具是在使用之前。", "錯誤。正確使用是關於輸入什麼、怎麼看待回覆。", "錯誤。審慎利用是關於如何使用和分享產出。", "正確。給平台建議、分享經驗都屬於主動回饋。"]}, {"d": "情境案例", "q": "阿金做「火車與近代文明」報告時，哪個做法值得學習？", "o": ["直接要求 AI 寫完整簡報照抄", "先與 AI 討論方向並提供資料，再請 AI 整理，最後自己編排", "用不明平台免費產文", "把學號姓名輸入給 AI"], "a": 1, "e": "阿金保有自己的想法，提供資料、說明對象與語氣，再請 AI 協助整理與潤飾，而不是完全依賴 AI 完稿。", "oe": ["錯誤。照抄全篇等於完全依賴 AI。", "正確。保有主導權，把 AI 當協作工具。", "錯誤。阿金選擇有明確政策的平台，沒有使用不明工具。", "錯誤。阿金沒有輸入姓名、學號等個資。"]}, {"d": "情境案例", "q": "阿金的簡報沒有標示 AI 協助，也說不出資料來源。課程建議怎麼改善？", "o": ["不用處理，反正老師不會發現", "在簡報結尾註記「部分段落由 AI 協助整理，內容經本人修改與確認」，並交叉查驗年份與事件", "刪掉所有年份", "改成全部用 AI 生成"], "a": 1, "e": "未註記 AI 協助可能影響學術誠信；若內容錯誤，責任仍在報告者本人。要標示並查證。", "oe": ["錯誤。這可能違反學術誠信，且錯誤責任在自己。", "正確。標示 AI 協助並查證內容。", "錯誤。刪掉年份不能解決來源問題。", "錯誤。這會讓問題更嚴重。"]}, {"d": "情境案例", "q": "阿金使用 AI 的「比較回答／重新生成」功能，並用 👍 給回饋。下列敘述何者正確？", "o": ["比較不同版本可以評估品質，回饋也能協助平台優化", "按 👍 會讓 AI 的答案一定正確", "重新生成是浪費時間", "回饋只能用來抱怨"], "a": 0, "e": "善用比較回答評估不同輸出；若選用的版本仍有錯，也可以補充文字說明作為改善建議。", "oe": ["正確。比較版本並給回饋，是負責任的使用方式。", "錯誤。按讚不能保證內容正確。", "錯誤。比較不同版本有助於挑出較好的內容。", "錯誤。正向回饋與建議同樣有價值。"]}];
+const N = 10;
+const DOMAINS = [...new Set(BANK.map(b => b.d))];
+const DCOLOR = ['#1f5fbf', '#7a4fbf', '#c0662a', '#127a7a', '#a33a6b', '#4f6b1f'];
+const dColor = d => DCOLOR[DOMAINS.indexOf(d) % DCOLOR.length];
+BANK.forEach((b, i) => b.id = i);
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---- 儲存（僅本機） ----
+const store = {
+  key: sid => 'aiquiz-literacy:' + sid.trim().toUpperCase(),
+  get(sid) { try { return JSON.parse(localStorage.getItem(this.key(sid))) || { wrong: [], hist: [] }; } catch (e) { return { wrong: [], hist: [] }; } },
+  set(sid, v) { try { localStorage.setItem(this.key(sid), JSON.stringify(v)); } catch (e) {} }
+};
+
+let mode = 'random', domainSel = DOMAINS[0];
+let quiz = null; // {items:[{b, order}], ans:[], cur, label}
+let lastResult = null;
+
+$('bankCount').textContent = BANK.length;
+
+// 領域總覽
+$('domainOverview').innerHTML = DOMAINS.map(d => {
+  const n = BANK.filter(b => b.d === d).length;
+  return `<div class="bar"><span><span class="dom" style="background:${dColor(d)}">${esc(d)}</span></span><div class="track"><div class="fill" style="width:${n / Math.max(...DOMAINS.map(x => BANK.filter(b => b.d === x).length)) * 100}%;background:${dColor(d)}"></div></div><span class="n">${n} 題</span></div>`;
+}).join('');
+
+// 領域選擇
+$('domainPick').innerHTML = DOMAINS.map((d, i) => `<button class="chip" type="button" data-d="${esc(d)}" aria-pressed="${i === 0}">${esc(d)}</button>`).join('');
+$('domainPick').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  domainSel = b.dataset.d;
+  [...$('domainPick').children].forEach(c => c.setAttribute('aria-pressed', c === b));
+});
+
+function setMode(m) {
+  mode = m;
+  [['random', 'mRandom'], ['domain', 'mDomain'], ['wrong', 'mWrong']].forEach(([k, id]) => $(id).setAttribute('aria-pressed', k === m));
+  $('domainPick').classList.toggle('hidden', m !== 'domain');
+  updateHint();
+}
+$('mRandom').onclick = () => setMode('random');
+$('mDomain').onclick = () => setMode('domain');
+$('mWrong').onclick = () => setMode('wrong');
+
+function updateHint() {
+  const sid = $('sid').value.trim();
+  if (mode === 'wrong') {
+    const w = sid ? store.get(sid).wrong.length : 0;
+    $('modeHint').textContent = sid ? `錯題本目前有 ${w} 題。` + (w ? `本回會練習其中最多 ${N} 題。` : '尚無錯題，請先做隨機模擬測驗。') : '請先輸入學號，才能讀取你的錯題本。';
+  } else if (mode === 'domain') {
+    $('modeHint').textContent = '選一個領域後，按「開始作答」。';
+  } else {
+    $('modeHint').textContent = '每個領域至少 1 題，交卷後顯示正確率、領域分析與錯題說明。';
+  }
+}
+
+function renderHistory() {
+  const sid = $('sid').value.trim();
+  if (!sid) { $('histTable').innerHTML = ''; $('histHint').textContent = '輸入學號後，會顯示這台裝置上的練習紀錄與錯題數。'; return; }
+  const s = store.get(sid);
+  $('histHint').textContent = `學號 ${sid}：共練習 ${s.hist.length} 回，錯題本 ${s.wrong.length} 題。`;
+  if (!s.hist.length) { $('histTable').innerHTML = ''; return; }
+  $('histTable').innerHTML = '<thead><tr><th>時間</th><th>練習方式</th><th>答對</th><th>正確率</th></tr></thead><tbody>' +
+    s.hist.slice(-10).reverse().map(h => `<tr><td>${esc(h.t)}</td><td>${esc(h.m)}</td><td class="num">${h.c}/${h.n}</td><td class="num">${Math.round(h.c / h.n * 100)}%</td></tr>`).join('') + '</tbody>';
+}
+$('sid').addEventListener('input', () => { renderHistory(); updateHint(); });
+
+function readInfo() {
+  const info = { sid: $('sid').value.trim(), name: $('sname').value.trim(), dept: $('sdept').value.trim(), grade: $('sgrade').value, email: $('semail').value.trim() };
+  const miss = [];
+  if (!info.sid) miss.push('學號'); else if (!/^[A-Za-z0-9]+$/.test(info.sid)) { $('infoErr').textContent = '學號只能包含英文字母與數字。'; $('sid').focus(); return null; }
+  if (!info.name) miss.push('姓名');
+  if (!info.dept) miss.push('科系名稱');
+  if (!info.grade) miss.push('年級');
+  if (!info.email) miss.push('Email');
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(info.email)) { $('infoErr').textContent = 'Email 格式不正確，請檢查是否有 @ 與網域。'; $('semail').focus(); return null; }
+  if (miss.length) { $('infoErr').textContent = '請填寫：' + miss.join('、'); return null; }
+  $('infoErr').textContent = '';
+  return info;
+}
+
+function pickRandom() {
+  const by = {}; DOMAINS.forEach(d => by[d] = shuffle(BANK.filter(b => b.d === d)));
+  const out = [];
+  DOMAINS.forEach(d => out.push(by[d].pop()));               // 每領域 1 題
+  const rest = shuffle(DOMAINS.flatMap(d => by[d]));
+  while (out.length < N && rest.length) out.push(rest.pop());
+  return shuffle(out);
+}
+
+function startQuiz(items, label) {
+  quiz = { items: items.map(b => ({ b, order: shuffle([0, 1, 2, 3].slice(0, b.o.length)) })), ans: items.map(() => null), cur: 0, label };
+  $('totalN').textContent = items.length;
+  $('quizErr').textContent = '';
+  show('vQuiz');
+  renderQ();
+}
+
+$('startBtn').onclick = () => {
+  const info = readInfo(); if (!info) { window.scrollTo({ top: 0 }); return; }
+  quiz && (quiz.info = info);
+  let items, label;
+  if (mode === 'random') { items = pickRandom(); label = '隨機模擬測驗'; }
+  else if (mode === 'domain') { items = shuffle(BANK.filter(b => b.d === domainSel)).slice(0, N); label = '領域練習：' + domainSel; }
+  else {
+    const w = store.get(info.sid).wrong;
+    if (!w.length) { $('modeHint').textContent = '錯題本是空的，請先做隨機模擬測驗。'; return; }
+    items = shuffle(w.map(id => BANK[id]).filter(Boolean)).slice(0, N); label = '錯題本複習';
+  }
+  startQuiz(items, label);
+  quiz.info = info;
+};
+
+function show(id) {
+  ['vStart', 'vQuiz', 'vResult'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+  window.scrollTo({ top: 0 });
+}
+
+function renderQ() {
+  const { items, ans, cur } = quiz, it = items[cur], b = it.b;
+  $('quizMeta').textContent = `${quiz.label}｜第 ${cur + 1} 題`;
+  $('qDom').textContent = b.d; $('qDom').style.background = dColor(b.d);
+  $('qcard').style.borderLeftColor = dColor(b.d);
+  $('qText').textContent = `${cur + 1}. ${b.q}`;
+  $('qOpts').innerHTML = it.order.map((oi, k) =>
+    `<button type="button" class="opt" role="radio" aria-checked="${ans[cur] === oi}" data-oi="${oi}"><span class="k">${'ABCD'[k]}</span><span>${esc(b.o[oi])}</span></button>`).join('');
+  $('dots').innerHTML = items.map((_, i) => `<button type="button" class="dot${ans[i] !== null ? ' done' : ''}${i === cur ? ' cur' : ''}" data-i="${i}" aria-label="第 ${i + 1} 題">${i + 1}</button>`).join('');
+  $('answeredN').textContent = ans.filter(a => a !== null).length;
+  $('prevBtn').disabled = cur === 0;
+  $('nextBtn').disabled = cur === items.length - 1;
+}
+$('qOpts').addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (!o) return;
+  quiz.ans[quiz.cur] = +o.dataset.oi; $('quizErr').textContent = '';
+  renderQ();
+  if (quiz.cur < quiz.items.length - 1) setTimeout(() => { quiz.cur++; renderQ(); }, 220);
+});
+$('dots').addEventListener('click', e => { const d = e.target.closest('.dot'); if (!d) return; quiz.cur = +d.dataset.i; renderQ(); });
+$('prevBtn').onclick = () => { if (quiz.cur > 0) { quiz.cur--; renderQ(); } };
+$('nextBtn').onclick = () => { if (quiz.cur < quiz.items.length - 1) { quiz.cur++; renderQ(); } };
+document.addEventListener('keydown', e => {
+  if ($('vQuiz').classList.contains('hidden') || e.target.tagName === 'INPUT') return;
+  const k = 'abcd1234'.indexOf(e.key.toLowerCase());
+  if (k >= 0) { const opts = $('qOpts').children; const el = opts[k % 4]; if (el) el.click(); }
+  if (e.key === 'ArrowRight') $('nextBtn').click();
+  if (e.key === 'ArrowLeft') $('prevBtn').click();
+});
+
+$('submitBtn').onclick = () => {
+  const miss = quiz.ans.map((a, i) => a === null ? i + 1 : 0).filter(Boolean);
+  if (miss.length) { $('quizErr').textContent = `還有第 ${miss.join('、')} 題未作答。請點上方題號補答。`; quiz.cur = miss[0] - 1; renderQ(); return; }
+  grade();
+};
+
+function grade() {
+  const { items, ans, info, label } = quiz;
+  const res = items.map((it, i) => ({ b: it.b, order: it.order, pick: ans[i], ok: ans[i] === it.b.a }));
+  const c = res.filter(r => r.ok).length, n = res.length, pct = Math.round(c / n * 100);
+  // 更新錯題本與紀錄
+  const s = store.get(info.sid);
+  const w = new Set(s.wrong);
+  res.forEach(r => r.ok ? w.delete(r.b.id) : w.add(r.b.id));
+  s.wrong = [...w];
+  const t = new Date(); const ts = `${t.getFullYear()}/${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  s.hist.push({ t: ts, m: label, c, n });
+  s.hist = s.hist.slice(-50);
+  store.set(info.sid, s);
+  lastResult = { res, c, n, pct, info, label, ts, subId: info.sid + '-' + t.getTime() + '-' + Math.random().toString(36).slice(2, 7) };
+  renderResult();
+  show('vResult');
+  upload();
+}
+
+function payload() {
+  const { res, c, n, pct, info, label, ts } = lastResult;
+  return {
+    submissionId: lastResult.subId, submittedAt: new Date().toISOString(), localTime: ts, course: CONFIG.COURSE,
+    sid: info.sid, name: info.name, dept: info.dept, grade: info.grade, email: info.email,
+    mode: label, correct: c, total: n, pct,
+    items: res.map((r, i) => ({ no: i + 1, qid: r.b.id + 1, domain: r.b.d, question: r.b.q,
+      options: r.b.o, answer: r.b.a, pick: r.pick, picked: r.b.o[r.pick], correctText: r.b.o[r.b.a], ok: r.ok }))
+  };
+}
+function setStatus(cls, text, retry) {
+  const el = $('upStatus'); el.className = 'status ' + cls; el.textContent = text;
+  $('reupBtn').classList.toggle('hidden', !retry);
+}
+async function upload() {
+  if (!CONFIG.GAS_URL) { setStatus('fail', '老師尚未設定成績上傳網址，請改用「複製成績」繳交。', false); return; }
+  setStatus('wait', '成績上傳中…', false);
+  try {
+    // text/plain 可避免跨網域預檢；Apps Script 端以 JSON.parse 讀取
+    await fetch(CONFIG.GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload()) });
+    setStatus('ok', '已上傳給老師（' + lastResult.ts + '）', false);
+  } catch (e) {
+    setStatus('fail', '上傳失敗，請確認網路後按「重新上傳」。', true);
+  }
+}
+$('reupBtn').onclick = upload;
+
+function renderResult(filter = 'all') {
+  const { res, c, n, pct, info, label, ts } = lastResult;
+  $('rScore').innerHTML = `${pct}<small>%</small>`;
+  $('rScore').style.color = pct >= 80 ? 'var(--good)' : pct >= 60 ? 'var(--accent)' : 'var(--bad)';
+  $('rVerdict').textContent = `答對 ${c} / ${n} 題　` + (pct === 100 ? '全對，觀念很扎實！' : pct >= 80 ? '表現很好，看一下錯題說明就更完整。' : pct >= 60 ? '及格了，建議複習錯題的領域。' : '還需要加強，先看錯題說明，再用錯題本複習。');
+  $('rWho').textContent = `${info.sid}　${info.name}　${info.dept}　${info.grade}　${info.email}｜${label}｜${ts}`;
+  // 領域分析
+  const ds = DOMAINS.filter(d => res.some(r => r.b.d === d));
+  $('rBars').innerHTML = ds.map(d => {
+    const rs = res.filter(r => r.b.d === d), k = rs.filter(r => r.ok).length, p = Math.round(k / rs.length * 100);
+    const col = p >= 80 ? 'var(--good)' : p >= 50 ? 'var(--accent)' : 'var(--bad)';
+    return `<div class="bar"><span><span class="dom" style="background:${dColor(d)}">${esc(d)}</span></span><div class="track"><div class="fill" style="width:${p}%;background:${col}"></div></div><span class="n">${k}/${rs.length}</span></div>`;
+  }).join('');
+  // 檢討
+  const list = res.map((r, i) => ({ ...r, i })).filter(r => filter === 'all' || !r.ok);
+  $('rReview').innerHTML = list.length ? list.map(r => `
+    <div class="item ${r.ok ? 'right' : 'wrong'}">
+      <div class="row"><span class="tag ${r.ok ? 'good' : 'bad'}">${r.ok ? '答對' : '答錯'}</span><span class="dom" style="background:${dColor(r.b.d)}">${esc(r.b.d)}</span></div>
+      <p class="q">${r.i + 1}. ${esc(r.b.q)}</p>
+      <div class="olist">${r.order.map((oi, k) => {
+        const cls = oi === r.b.a ? 'ok' : (oi === r.pick ? 'no' : '');
+        const badge = (oi === r.b.a ? '<span class="tag good">正確答案</span>' : '') + (oi === r.pick ? `<span class="tag ${r.ok ? 'good' : 'bad'}">你的選擇</span>` : '');
+        return `<div class="oline ${cls}"><span class="k">${'ABCD'[k]}</span><div><div class="otext">${esc(r.b.o[oi])} ${badge}</div><div class="oexp">${esc(r.b.oe[oi])}</div></div></div>`;
+      }).join('')}</div>
+      <p class="exp"><b>重點：</b>${esc(r.b.e)}</p>
+    </div>`).join('') : '<p class="hint">這回沒有錯題，全部答對！</p>';
+  $('fWrong').setAttribute('aria-pressed', filter === 'wrong');
+  $('fAll').setAttribute('aria-pressed', filter === 'all');
+  $('retryWrongBtn').classList.toggle('hidden', c === n);
+  // 成績文字
+  const wrongNums = res.map((r, i) => r.ok ? null : i + 1).filter(Boolean);
+  $('rCopy').value = [
+    `【負責任使用 AI 素養練習成績】`,
+    `學號：${info.sid}`, `姓名：${info.name}`, `科系：${info.dept}`, `年級：${info.grade}`, `Email：${info.email}`,
+    `練習方式：${label}`, `時間：${ts}`,
+    `成績：答對 ${c}/${n} 題，正確率 ${pct}%`,
+    `領域：` + ds.map(d => { const rs = res.filter(r => r.b.d === d); return `${d} ${rs.filter(r => r.ok).length}/${rs.length}`; }).join('；'),
+    `錯題題號：${wrongNums.length ? wrongNums.join('、') : '無'}`
+  ].join('\n');
+  $('copyMsg').textContent = '';
+}
+$('fWrong').onclick = () => renderResult('wrong');
+$('fAll').onclick = () => renderResult('all');
+$('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText($('rCopy').value); $('copyMsg').textContent = '已複製，可以貼上繳交。'; }
+  catch (e) { $('rCopy').select(); $('copyMsg').textContent = '無法自動複製，文字已選取，請按 Ctrl+C（手機請長按複製）。'; }
+};
+$('homeBtn').onclick = () => { renderHistory(); updateHint(); show('vStart'); };
+$('againBtn').onclick = () => { const info = lastResult.info; startQuiz(mode === 'domain' ? shuffle(BANK.filter(b => b.d === domainSel)).slice(0, N) : pickRandom(), mode === 'domain' ? '領域練習：' + domainSel : '隨機模擬測驗'); quiz.info = info; };
+$('retryWrongBtn').onclick = () => { const info = lastResult.info; startQuiz(lastResult.res.filter(r => !r.ok).map(r => r.b), '本回錯題重練'); quiz.info = info; };
+
+updateHint();
+</script>
+</body>
+</html>
